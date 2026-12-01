@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TezMarket — современная площадка объявлений Казахстана. Покупайте и продавайте быстро, удобно и безопасно.">
+  <meta name="theme-color" content="#0a6f5e">
+  <title>TezMarket — объявления Казахстана</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.2-8 11-8 11S4 15.2 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.6"></circle></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M10 5h4M11 18.5h2"></path></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"></rect><path d="M3 19h18M9 16h6"></path></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-4l2-5h12l2 5v4M4 13h16M5 17h14"></path><circle cx="7.5" cy="17.5" r="1.5"></circle><circle cx="16.5" cy="17.5" r="1.5"></circle></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-6h6v6"></path></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.8 2-2.4 3-4 3S8.8 6 8 4Z"></path></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10"></path></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"></circle><circle cx="18" cy="17" r="3"></circle><path d="M9 17 12 8l3 3h3M12 8h3M6 17h6"></path></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"></path></symbol>
+    <symbol id="i-jacket" viewBox="0 0 24 24"><path d="M9 4 4 8v6h3v7h10v-7h3V8l-5-4-3 3-3-3ZM12 7v14"></path></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-1 4a3 3 0 0 1-5.1 1.3L13 16h-2l-1.8 2.2a3 3 0 0 1-5.1-1.3l-1-4A4 4 0 0 1 7 8Z"></path><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"></path></symbol>
+    <symbol id="i-sneaker" viewBox="0 0 24 24"><path d="M3 16c3 0 4-2 6-2 1.4 0 2 1 3 2 2.2 2 5 3 8 2.5V20H3v-4ZM3 16v-4l4-1 2 2M9 11l3-5 4 4 5 2"></path></symbol>
+    <symbol id="i-watch" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3"></rect><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1.5 1"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.5"></path></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3.4 8.4 7 10 3.6-1.6 7-5 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"></path></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"></path></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></symbol>
+    <symbol id="i-lightning" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"></path></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c.5 4.8 3.2 7.5 8 8-4.8.5-7.5 3.2-8 8-.5-4.8-3.2-7.5-8-8 4.8-.5 7.5-3.2 8-8Z"></path></symbol>
+  </svg>
+
+  <a class="skip-link" href="#feed">Перейти к объявлениям</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="TezMarket — на главную">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-lightning"></use></svg></span>
+        <span class="brand-name">Tez<span>Market</span></span>
+      </a>
+
+      <div class="search-box" id="searchBox">
+        <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Найти iPhone, MacBook, авто..." autocomplete="off" aria-label="Поиск по названию товара">
+        <button class="search-clear" id="searchClear" type="button" aria-label="Очистить поиск"><svg class="icon"><use href="#i-close"></use></svg></button>
+        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="city-picker" id="cityPicker">
+        <button class="city-button" id="cityButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="cityMenu">
+          <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+          <span class="city-button-text" id="cityButtonText">Все города</span>
+          <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </button>
+        <div class="city-menu" id="cityMenu" role="listbox" aria-label="Выберите город">
+          <div class="city-menu-title">Выберите город</div>
+          <button class="city-option" type="button" role="option" data-city="all" aria-selected="true"><span>Все города</span><svg class="icon"><use href="#i-check"></use></svg></button>
+          <button class="city-option" type="button" role="option" data-city="Алматы" aria-selected="false"><span>Алматы</span><svg class="icon"><use href="#i-check"></use></svg></button>
+          <button class="city-option" type="button" role="option" data-city="Астана" aria-selected="false"><span>Астана</span><svg class="icon"><use href="#i-check"></use></svg></button>
+          <button class="city-option" type="button" role="option" data-city="Караганда" aria-selected="false"><span>Караганда</span><svg class="icon"><use href="#i-check"></use></svg></button>
+          <button class="city-option" type="button" role="option" data-city="Темиртау" aria-selected="false"><span>Темиртау</span><svg class="icon"><use href="#i-check"></use></svg></button>
+          <button class="city-option" type="button" role="option" data-city="Шымкент" aria-selected="false"><span>Шымкент</span><svg class="icon"><use href="#i-check"></use></svg></button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="favorites-link" id="favoritesLink" type="button" aria-pressed="false" aria-label="Показать избранное">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
+          <span class="favorites-label">Избранное</span>
+          <span class="fav-count" id="favoriteCount">0</span>
+        </button>
+        <button class="btn btn-primary btn-create" type="button" data-open-create>
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span>Подать объявление</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-content">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Маркетплейс нового поколения</span>
+        <h1 id="heroTitle">Покупайте выгодно.<br><em>Продавайте быстро.</em></h1>
+        <p>Тысячи актуальных объявлений по всему Казахстану — от смартфонов и авто до вещей для дома и спорта.</p>
+        <div class="hero-actions">
+          <a class="btn btn-hero" href="#feed">Смотреть объявления <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          <button class="btn btn-ghost-light" type="button" data-open-create>Разместить объявление</button>
+        </div>
+        <div class="hero-stats" aria-label="Статистика площадки">
+          <div class="hero-stat"><strong>12 400+</strong><span>объявлений</span></div>
+          <div class="hero-stat"><strong>5</strong><span>городов Казахстана</span></div>
+          <div class="hero-stat"><strong>24/7</strong><span>на связи</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-orb"></div>
+        <div class="preview-card preview-card-a">
+          <div class="preview-art preview-art-phone"><span class="preview-tile"><svg class="icon"><use href="#i-smartphone"></use></svg></span></div>
+          <div class="preview-meta">
+            <div><div class="preview-name">iPhone 15 Pro</div><div class="preview-sub">Алматы</div></div>
+            <div class="preview-price">485 000 ₸</div>
+          </div>
+        </div>
+        <div class="preview-card preview-card-b">
+          <div class="preview-art preview-art-car"><span class="preview-tile"><svg class="icon"><use href="#i-car"></use></svg></span></div>
+          <div class="preview-meta">
+            <div><div class="preview-name">Toyota Camry</div><div class="preview-sub">2021 · 68 000 км</div></div>
+            <div class="preview-price">12,9 млн ₸</div>
+          </div>
+        </div>
+        <span class="hero-float hero-float-top"><svg class="icon"><use href="#i-shield"></use></svg> Проверенные продавцы</span>
+        <span class="hero-float hero-float-bottom"><svg class="icon"><use href="#i-pin"></use></svg> Рядом с вами</span>
+      </div>
+    </section>
+
+    <section class="categories-section" id="categories" aria-labelledby="categoriesTitle">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Навигация</p>
+          <h2 id="categoriesTitle">Категории</h2>
+        </div>
+        <p class="section-note">Выберите нужный раздел</p>
+      </div>
+      <div class="category-row" id="categoryChips" role="group" aria-label="Фильтр по категориям">
+        <button class="category-chip is-active" type="button" data-category="all" aria-pressed="true"><span class="chip-icon cat-all"><svg class="icon"><use href="#i-grid"></use></svg></span><span>Все</span></button>
+        <button class="category-chip" type="button" data-category="electronics" aria-pressed="false"><span class="chip-icon cat-electronics"><svg class="icon"><use href="#i-laptop"></use></svg></span><span>Электроника</span></button>
+        <button class="category-chip" type="button" data-category="auto" aria-pressed="false"><span class="chip-icon cat-auto"><svg class="icon"><use href="#i-car"></use></svg></span><span>Авто</span></button>
+        <button class="category-chip" type="button" data-category="realty" aria-pressed="false"><span class="chip-icon cat-realty"><svg class="icon"><use href="#i-home"></use></svg></span><span>Недвижимость</span></button>
+        <button class="category-chip" type="button" data-category="clothing" aria-pressed="false"><span class="chip-icon cat-clothing"><svg class="icon"><use href="#i-shirt"></use></svg></span><span>Одежда</span></button>
+        <button class="category-chip" type="button" data-category="sport" aria-pressed="false"><span class="chip-icon cat-sport"><svg class="icon"><use href="#i-dumbbell"></use></svg></span><span>Хобби и спорт</span></button>
+      </div>
+    </section>
+
+    <section class="feed-section" id="feed" aria-labelledby="feedTitle">
+      <div class="feed-header">
+        <div class="feed-heading">
+          <p class="section-kicker"><span class="live-dot"></span> Актуально сейчас</p>
+          <div class="feed-title-row">
+            <h2 id="feedTitle">Свежие объявления</h2>
+            <span class="count-pill" id="resultCount">0</span>
+          </div>
+        </div>
+        <div class="feed-tools">
+          <button class="tool-button" id="onlyFavoritesToggle" type="button" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
+            <span>Только избранное</span>
+            <span class="tool-count" id="toolFavoriteCount">0</span>
+          </button>
+          <label class="sort-control">
+            <svg class="icon sort-icon" aria-hidden="true"><use href="#i-sort"></use></svg>
+            <span class="sr-only">Сортировка объявлений</span>
+            <select id="sortSelect">
+              <option value="newest">Сначала новые</option>
+              <option value="cheap">Сначала дешёвые</option>
+              <option value="expensive">Сначала дорогие</option>
+            </select>
+            <svg class="icon sort-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </label>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon"><svg class="icon"><use href="#i-search"></use></svg></div>
+        <h3 id="emptyTitle">Ничего не найдено</h3>
+        <p id="emptyText">Попробуйте изменить запрос или выбрать другую категорию.</p>
+        <button class="btn btn-secondary" id="emptyReset" type="button">Сбросить фильтры</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#" aria-label="TezMarket — на главную">
+          <span class="brand-mark brand-mark-small" aria-hidden="true"><svg class="icon"><use href="#i-lightning"></use></svg></span>
+          <span class="brand-name">Tez<span>Market</span></span>
+        </a>
+        <p>Покупайте и продавайте быстрее.<br>Объявления по всему Казахстану в одном месте.</p>
+      </div>
+      <div class="footer-cities">
+        <span class="footer-label">Популярные города</span>
+        <div class="footer-city-list">
+          <button type="button" data-footer-city="Алматы">Алматы</button>
+          <button type="button" data-footer-city="Астана">Астана</button>
+          <button type="button" data-footer-city="Караганда">Караганда</button>
+          <button type="button" data-footer-city="Темиртау">Темиртау</button>
+          <button type="button" data-footer-city="Шымкент">Шымкент</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TezMarket</span>
+        <span>Сделано с заботой в Казахстане</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product modal -->
+  <div class="modal" id="productModal" role="presentation" aria-hidden="true" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-shell product-modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Закрыть окно товара"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="product-details" id="productDetails"></div>
+    </div>
+  </div>
+
+  <!-- Create listing modal -->
+  <div class="modal" id="createModal" role="presentation" aria-hidden="true" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-shell create-modal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Закрыть форму"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="create-modal-inner">
+        <div class="create-head">
+          <span class="create-icon"><svg class="icon"><use href="#i-sparkle"></use></svg></span>
+          <div>
+            <h2 id="createTitle">Новое объявление</h2>
+            <p>Пара деталей — и ваш товар уже в ленте.</p>
+          </div>
+        </div>
+        <form id="createForm" novalidate>
+          <div class="form-grid">
+            <label class="form-field form-field-full">
+              <span class="form-label">Название объявления <em>*</em></span>
+              <input class="form-input" id="adTitle" name="title" type="text" placeholder="Например, iPhone 15 Pro 256 ГБ" required minlength="3" maxlength="80">
+            </label>
+            <label class="form-field">
+              <span class="form-label">Цена, ₸ <em>*</em></span>
+              <span class="price-input-wrap">
+                <input class="form-input" id="adPrice" name="price" type="text" inputmode="numeric" placeholder="0" required>
+                <span class="price-suffix">₸</span>
+              </span>
+            </label>
+            <label class="form-field">
+              <span class="form-label">Категория <em>*</em></span>
+              <span class="select-wrap">
+                <select class="form-input" id="adCategory" name="category" required>
+                  <option value="" selected disabled>Выберите категорию</option>
+                  <option value="electronics">Электроника</option>
+                  <option value="auto">Авто</option>
+                  <option value="realty">Недвижимость</option>
+                  <option value="clothing">Одежда</option>
+                  <option value="sport">Хобби и спорт</option>
+                </select>
+                <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </span>
+            </label>
+            <label class="form-field">
+              <span class="form-label">Город <em>*</em></span>
+              <span class="select-wrap">
+                <select class="form-input" id="adCity" name="city" required>
+                  <option value="" selected disabled>Выберите город</option>
+                  <option value="Алматы">Алматы</option>
+                  <option value="Астана">Астана</option>
+                  <option value="Караганда">Караганда</option>
+                  <option value="Темиртау">Темиртау</option>
+                  <option value="Шымкент">Шымкент</option>
+                </select>
+                <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </span>
+            </label>
+            <label class="form-field">
+              <span class="form-label">Телефон для связи</span>
+              <input class="form-input" id="adPhone" name="phone" type="tel" placeholder="+7 700 000 00 00" maxlength="20">
+            </label>
+            <label class="form-field form-field-full">
+              <span class="form-label form-label-split"><span class="label-main">Описание <em>*</em></span><span class="field-counter" id="descCounter">0 / 600</span></span>
+              <textarea class="form-input form-textarea" id="adDescription" name="description" rows="4" placeholder="Расскажите о состоянии, характеристиках и условиях продажи..." required minlength="15" maxlength="600"></textarea>
+            </label>
+          </div>
+          <div class="form-footer">
+            <p class="form-note">Объявление сразу появится в ленте<br>и сохранится на этом устройстве.</p>
+            <div class="form-actions">
+              <button class="btn btn-secondary" type="button" data-close-modal>Отмена</button>
+              <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Опубликовать</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-icon"><svg class="icon"><use href="#i-check"></use></svg></span>
+    <span id="toastText"></span>
+  </div>
+</body>
+</html>
