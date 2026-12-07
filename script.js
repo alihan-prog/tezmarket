@@ -225,6 +225,23 @@
     }
   ];
 
+  /* Демонстрационные фото с открытыми лицензиями (Openverse / Wikimedia Commons).
+     Полный список авторов и лицензий — в CREDITS.md. */
+  const LISTING_PHOTOS = {
+    "iphone-15-pro": { src: "images/iphone.jpg", credit: "IPHONE 15 · Wikimedia Commons · CC BY-SA 4.0" },
+    "macbook-air-m2": { src: "images/macbook.jpg", credit: "Image Catalog · CC0" },
+    "toyota-camry-2021": { src: "images/camry.jpg", credit: "Stradablog · CC BY 2.0" },
+    "trek-marlin-7": { src: "images/bike.jpg", credit: "lydia_shiningbrightly · CC BY 2.0" },
+    "apartment-astana": { src: "images/apartment.jpg", credit: "frame.fusion · CC BY 2.0" },
+    "north-face-jacket": { src: "images/jacket.jpg", credit: "Eli Duke · CC BY-SA 2.0" },
+    "playstation-5-slim": { src: "images/ps5.jpg", credit: "Kyu3 · Wikimedia Commons · CC BY-SA 4.0" },
+    "samsung-s24-ultra": { src: "images/samsung.jpg", credit: "TGspot.co.il · CC BY-SA 4.0" },
+    "hyundai-tucson-2020": { src: "images/tucson.jpg", credit: "Vauxford · CC BY-SA 4.0" },
+    "nike-air-max-90": { src: "images/nike.jpg", credit: "flows_2000 · CC BY-SA 2.0" },
+    "apple-watch-s9": { src: "images/watch.jpg", credit: "MIKI Yoshihito · CC BY 2.0" },
+    "kia-k5-2022": { src: "images/kia.jpg", credit: "Mr.choppers · CC BY-SA 3.0" }
+  };
+
   /* ============ State ============ */
   const state = {
     query: "",
@@ -321,7 +338,10 @@
 
   /* ============ Helpers ============ */
   function getAllListings() {
-    return [...addedListings, ...DEFAULT_LISTINGS];
+    return [...addedListings, ...DEFAULT_LISTINGS].map((listing) => {
+      const photo = LISTING_PHOTOS[listing.id];
+      return photo ? { ...listing, image: photo.src, imageCredit: photo.credit } : listing;
+    });
   }
 
   function findListing(id) {
@@ -409,9 +429,11 @@
       <article class="product-card${isNewlyAdded ? " is-newly-added" : ""}" style="--i:${index}" aria-label="${escapeHtml(item.title)}">
         <button class="card-hit" type="button" data-open-id="${escapeHtml(item.id)}" aria-label="Подробнее: ${escapeHtml(item.title)}"></button>
         <div class="card-media">
-          <div class="card-art" style="${artStyles(item.visual)}">
-            <svg class="icon art-ghost" aria-hidden="true"><use href="#i-${art.icon}"></use></svg>
-            <span class="art-tile"><svg class="icon" aria-hidden="true"><use href="#i-${art.icon}"></use></svg></span>
+          <div class="card-art${item.image ? " has-photo" : ""}" style="${artStyles(item.visual)}">
+            ${item.image
+              ? `<img class="card-photo" src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`
+              : `<svg class="icon art-ghost" aria-hidden="true"><use href="#i-${art.icon}"></use></svg>
+            <span class="art-tile"><svg class="icon" aria-hidden="true"><use href="#i-${art.icon}"></use></svg></span>`}
             <span class="art-category"><svg class="icon" aria-hidden="true"><use href="#i-${category.icon}"></use></svg>${escapeHtml(category.label)}</span>
           </div>
           ${item.top ? `<span class="badge-top"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>ТОП</span>` : ""}
@@ -458,13 +480,18 @@
 
     return `
       <div class="detail-media">
-        <div class="detail-art" style="${artStyles(item.visual)}">
-          <svg class="icon art-ghost" aria-hidden="true"><use href="#i-${art.icon}"></use></svg>
-          <span class="art-tile"><svg class="icon" aria-hidden="true"><use href="#i-${art.icon}"></use></svg></span>
+        <div class="detail-art${item.image ? " has-photo" : ""}" style="${artStyles(item.visual)}">
+          ${item.image
+            ? `<img class="detail-photo" src="${escapeHtml(item.image)}" alt="">`
+            : `<svg class="icon art-ghost" aria-hidden="true"><use href="#i-${art.icon}"></use></svg>
+          <span class="art-tile"><svg class="icon" aria-hidden="true"><use href="#i-${art.icon}"></use></svg></span>`}
           <span class="art-category"><svg class="icon" aria-hidden="true"><use href="#i-${category.icon}"></use></svg>${escapeHtml(category.label)}</span>
           ${item.top ? `<span class="badge-top"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>ТОП</span>` : ""}
         </div>
-        <div class="detail-art-note"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg> Стилизованное изображение категории</div>
+        <div class="detail-art-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-${item.image ? "camera" : "eye"}"></use></svg>
+          ${item.image ? `Фото: ${escapeHtml(item.imageCredit || "Openverse")}` : "Стилизованное изображение категории"}
+        </div>
       </div>
       <div class="detail-info">
         <div class="detail-topline">
