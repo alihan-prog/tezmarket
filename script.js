@@ -1,13 +1,22 @@
 (() => {
   "use strict";
 
+  /* ============ Supabase ============ */
+  const SUPABASE_URL = "https://yjrxsergqnxvprjhvjla.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_YzKRMWGm4FCc7jdzRRnceg_UPKLRZNa";
+  const sb = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
   /* ============ Constants ============ */
   const MINUTE = 60 * 1000;
   const HOUR = 60 * MINUTE;
   const DAY = 24 * HOUR;
-  const STORAGE_KEY = "tezmarket:listings:v1";
   const FAVORITES_KEY = "tezmarket:favorites:v1";
   const CONTACT_FALLBACK = "+7 700 000 00 00";
+  const PHOTO_BUCKET = "photos";
+  const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+  const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
   const CITIES = ["Алматы", "Астана", "Караганда", "Темиртау", "Шымкент"];
 
   const CATEGORY_META = {
@@ -32,214 +41,12 @@
     sport:   { from: "#f8efcd", to: "#fdfbf3", ink: "#96761e", glow: "#e4c660", icon: "dumbbell" }
   };
 
-  const CATEGORY_ART = {
+  const VISUAL_BY_CATEGORY = {
     electronics: "phone",
     auto: "car",
     realty: "home",
     clothing: "jacket",
     sport: "sport"
-  };
-
-  const now = Date.now();
-
-  const DEFAULT_LISTINGS = [
-    {
-      id: "iphone-15-pro",
-      title: "iPhone 15 Pro 256 ГБ, Natural Titanium",
-      price: 485000,
-      category: "electronics",
-      city: "Алматы",
-      createdAt: now - 1.5 * HOUR,
-      top: true,
-      visual: "phone",
-      condition: "Как новый",
-      description: "iPhone 15 Pro, 256 ГБ, титан Natural Titanium. Аккумулятор 98%, всегда в чехле и с защитным стеклом. Полный комплект: оригинальная коробка, кабель и документы. Без сколов и царапин, Face ID и все функции работают идеально.",
-      seller: { name: "Айгерим К.", phone: "+7 701 234 56 78", rating: 4.9, since: 2022, verified: true },
-      specs: [["Память", "256 ГБ"], ["Цвет", "Natural Titanium"], ["Аккумулятор", "98%"], ["Комплект", "Полный"]],
-      views: 342
-    },
-    {
-      id: "macbook-air-m2",
-      title: "MacBook Air 13\" M2, 16 ГБ / 512 ГБ",
-      price: 420000,
-      category: "electronics",
-      city: "Астана",
-      createdAt: now - 3.2 * HOUR,
-      top: false,
-      visual: "laptop",
-      condition: "Отличное",
-      description: "MacBook Air на чипе M2 в цвете Midnight. 16 ГБ оперативной памяти, 512 ГБ SSD. Использовался для работы, состояние отличное. Батарея держит целый день, клавиатура и экран без дефектов. В комплекте зарядное устройство.",
-      seller: { name: "Данияр С.", phone: "+7 702 988 41 20", rating: 5.0, since: 2021, verified: true },
-      specs: [["Процессор", "Apple M2"], ["Память", "16 ГБ"], ["Накопитель", "512 ГБ"], ["Батарея", "94%"]],
-      views: 208
-    },
-    {
-      id: "toyota-camry-2021",
-      title: "Toyota Camry 2.5, 2021 год, полный привод",
-      price: 12900000,
-      category: "auto",
-      city: "Алматы",
-      createdAt: now - 4.8 * HOUR,
-      top: true,
-      visual: "car",
-      condition: "Отличное",
-      description: "Toyota Camry 2.5 в комплектации Premium. 2021 год, пробег 68 000 км, полный привод, автоматическая коробка. Один владелец, вся история обслуживания у официального дилера. Без ДТП и окрасов, резина в подарок.",
-      seller: { name: "Нурлан А.", phone: "+7 777 312 08 55", rating: 4.8, since: 2020, verified: true },
-      specs: [["Год", "2021"], ["Пробег", "68 000 км"], ["Двигатель", "2.5 л"], ["Коробка", "Автомат"]],
-      views: 1204
-    },
-    {
-      id: "trek-marlin-7",
-      title: "Горный велосипед Trek Marlin 7, рама L",
-      price: 185000,
-      category: "sport",
-      city: "Караганда",
-      createdAt: now - 2.6 * HOUR,
-      top: false,
-      visual: "bike",
-      condition: "Хорошее",
-      description: "Trek Marlin 7, рама размера L, колёса 29\". Обслужен перед продажей: новые тормозные колодки, настроены скорости. Есть косметические следы эксплуатации, на ход не влияют. Отличный вариант для города и лёгкого бездорожья.",
-      seller: { name: "Ерасыл Т.", phone: "+7 705 664 19 03", rating: 4.7, since: 2023, verified: false },
-      specs: [["Рама", "L"], ["Колёса", "29\""], ["Скорости", "1 × 10"], ["Тормоза", "Гидравлика"]],
-      views: 176
-    },
-    {
-      id: "apartment-astana",
-      title: "2-комнатная квартира, 68 м², ЖК «Атмосфера»",
-      price: 62000000,
-      category: "realty",
-      city: "Астана",
-      createdAt: now - 6.4 * HOUR,
-      top: false,
-      visual: "home",
-      condition: "Новостройка",
-      description: "Просторная 2-комнатная квартира в ЖК «Атмосфера». 68 м², 12 этаж, панорамные окна с видом на город. Чистовая отделка, тёплый пол, кухня встроенная. Развитая инфраструктура, закрытый двор и подземный паркинг.",
-      seller: { name: "Асель М.", phone: "+7 701 445 77 90", rating: 4.9, since: 2019, verified: true },
-      specs: [["Площадь", "68 м²"], ["Этаж", "12 / 20"], ["Комнаты", "2"], ["Отделка", "Чистовая"]],
-      views: 890
-    },
-    {
-      id: "north-face-jacket",
-      title: "Куртка The North Face, мужская, размер M",
-      price: 45000,
-      category: "clothing",
-      city: "Темиртау",
-      createdAt: now - 4.1 * HOUR,
-      top: false,
-      visual: "jacket",
-      condition: "Отличное",
-      description: "Оригинальная зимняя куртка The North Face, размер M. Утеплитель 550 fill power, водонепроницаемая ткань. Носилась один сезон, состояние отличное: молнии, манжеты и капюшон без повреждений. Цвет графитовый.",
-      seller: { name: "Мадина Ж.", phone: "+7 747 103 26 18", rating: 4.9, since: 2022, verified: true },
-      specs: [["Размер", "M"], ["Сезон", "Зима"], ["Цвет", "Графит"], ["Состояние", "Отличное"]],
-      views: 94
-    },
-    {
-      id: "playstation-5-slim",
-      title: "PlayStation 5 Slim + 2 геймпада и 3 игры",
-      price: 210000,
-      category: "sport",
-      city: "Шымкент",
-      createdAt: now - 7.5 * HOUR,
-      top: true,
-      visual: "gamepad",
-      condition: "Как новый",
-      description: "PlayStation 5 Slim с дисководом. Куплена 4 месяца назад, играли пару раз. В комплекте два DualSense, три игры на дисках и вертикальная подставка. Полный комплект, коробка, чек. Никаких перегрехов и ремонтов.",
-      seller: { name: "Санжар Б.", phone: "+7 708 229 63 41", rating: 4.8, since: 2021, verified: false },
-      specs: [["Версия", "Slim, дисковод"], ["Геймпады", "2 × DualSense"], ["Игры", "3 диска"], ["Гарантия", "До 2027"]],
-      views: 311
-    },
-    {
-      id: "samsung-s24-ultra",
-      title: "Samsung Galaxy S24 Ultra 512 ГБ, Titanium",
-      price: 395000,
-      category: "electronics",
-      city: "Шымкент",
-      createdAt: now - 5.7 * HOUR,
-      top: false,
-      visual: "phone",
-      condition: "Отличное",
-      description: "Galaxy S24 Ultra 512 ГБ в титановом цвете. Куплен в официальном магазине, состояние отличное. Полный комплект: коробка, кабель, стилус. Защитное стекло наклеено с первого дня, телефон всегда в чехле.",
-      seller: { name: "Мадияр Е.", phone: "+7 702 777 12 09", rating: 4.6, since: 2023, verified: false },
-      specs: [["Память", "512 ГБ"], ["Цвет", "Titanium Gray"], ["Камера", "200 Мп"], ["Комплект", "Полный"]],
-      views: 267
-    },
-    {
-      id: "hyundai-tucson-2020",
-      title: "Hyundai Tucson 2.0, 2020 год, 4WD",
-      price: 9850000,
-      category: "auto",
-      city: "Караганда",
-      createdAt: now - 1.1 * DAY,
-      top: false,
-      visual: "car",
-      condition: "Хорошее",
-      description: "Hyundai Tucson 2.0, 2020 год, полный привод. Пробег 94 000 км, своевременное ТО, два комплекта резины. Автомобиль не участвовал в ДТП, кузов весь в родной краске. Салон чистый, не курили.",
-      seller: { name: "Арман К.", phone: "+7 701 800 55 34", rating: 4.7, since: 2020, verified: true },
-      specs: [["Год", "2020"], ["Пробег", "94 000 км"], ["Двигатель", "2.0 л"], ["Привод", "Полный"]],
-      views: 743
-    },
-    {
-      id: "nike-air-max-90",
-      title: "Nike Air Max 90, оригинал, размер 42",
-      price: 52000,
-      category: "clothing",
-      city: "Астана",
-      createdAt: now - 1.2 * HOUR,
-      top: false,
-      visual: "sneaker",
-      condition: "Как новые",
-      description: "Оригинальные кроссовки Nike Air Max 90, размер 42 EU. Надевались два раза, не подошли по размеру. Коробка в комплекте, чек сохранён. Цвет белый с серыми акцентами, подлинность гарантирую.",
-      seller: { name: "Алина Р.", phone: "+7 777 445 09 83", rating: 5.0, since: 2022, verified: true },
-      specs: [["Размер", "42 EU"], ["Состояние", "Как новые"], ["Цвет", "White / Grey"], ["Коробка", "Есть"]],
-      views: 132
-    },
-    {
-      id: "apple-watch-s9",
-      title: "Apple Watch Series 9 45 мм, GPS + Cellular",
-      price: 145000,
-      category: "electronics",
-      city: "Алматы",
-      createdAt: now - 1.8 * DAY,
-      top: false,
-      visual: "watch",
-      condition: "Отличное",
-      description: "Apple Watch Series 9, 45 мм, алюминий Midnight, GPS + Cellular. Всегда с защитной плёнкой, без царапин. Аккумулятор в отличном состоянии. В комплекте два ремешка: оригинальный спортивный и миланская петля.",
-      seller: { name: "Жанна О.", phone: "+7 701 555 32 21", rating: 4.9, since: 2021, verified: true },
-      specs: [["Корпус", "45 мм"], ["Связь", "GPS + LTE"], ["Цвет", "Midnight"], ["Ремешки", "2 шт."]],
-      views: 198
-    },
-    {
-      id: "kia-k5-2022",
-      title: "Kia K5 2.0, 2022 год, 35 000 км",
-      price: 11450000,
-      category: "auto",
-      city: "Темиртау",
-      createdAt: now - 2.8 * DAY,
-      top: false,
-      visual: "car",
-      condition: "Отличное",
-      description: "Kia K5 2.0, 2022 год, пробег 35 000 км. Максимальная комплектация: панорамная крыша, кожаный салон, камеры 360°. На гарантии у дилера до 2027 года. Без ДТП, один владелец, сервисная книжка на руках.",
-      seller: { name: "Тимур И.", phone: "+7 705 771 40 11", rating: 5.0, since: 2018, verified: true },
-      specs: [["Год", "2022"], ["Пробег", "35 000 км"], ["Двигатель", "2.0 л"], ["Гарантия", "До 2027"]],
-      views: 612
-    }
-  ];
-
-  /* Демонстрационные фото с открытыми лицензиями (Openverse / Wikimedia Commons).
-     Полный список авторов и лицензий — в CREDITS.md. */
-  const LISTING_PHOTOS = {
-    "iphone-15-pro": { src: "images/iphone.jpg", credit: "IPHONE 15 · Wikimedia Commons · CC BY-SA 4.0" },
-    "macbook-air-m2": { src: "images/macbook.jpg", credit: "Image Catalog · CC0" },
-    "toyota-camry-2021": { src: "images/camry.jpg", credit: "Stradablog · CC BY 2.0" },
-    "trek-marlin-7": { src: "images/bike.jpg", credit: "lydia_shiningbrightly · CC BY 2.0" },
-    "apartment-astana": { src: "images/apartment.jpg", credit: "frame.fusion · CC BY 2.0" },
-    "north-face-jacket": { src: "images/jacket.jpg", credit: "Eli Duke · CC BY-SA 2.0" },
-    "playstation-5-slim": { src: "images/ps5.jpg", credit: "Kyu3 · Wikimedia Commons · CC BY-SA 4.0" },
-    "samsung-s24-ultra": { src: "images/samsung.jpg", credit: "TGspot.co.il · CC BY-SA 4.0" },
-    "hyundai-tucson-2020": { src: "images/tucson.jpg", credit: "Vauxford · CC BY-SA 4.0" },
-    "nike-air-max-90": { src: "images/nike.jpg", credit: "flows_2000 · CC BY-SA 2.0" },
-    "apple-watch-s9": { src: "images/watch.jpg", credit: "MIKI Yoshihito · CC BY 2.0" },
-    "kia-k5-2022": { src: "images/kia.jpg", credit: "Mr.choppers · CC BY-SA 3.0" }
   };
 
   /* ============ State ============ */
@@ -251,9 +58,18 @@
     sort: "newest"
   };
 
-  let addedListings = loadStoredListings();
-  const favoriteIds = loadFavorites();
+  let listings = [];
+  let currentUser = null;
+  let isLoading = true;
+  let loadError = null;
+  let authMode = "login";
+  let pendingCreate = false;
+  let selectedPhoto = null;
+  let previewObjectUrl = null;
   let justAddedId = null;
+  let emptyAction = null;
+
+  const favoriteIds = loadFavorites();
 
   /* ============ Storage ============ */
   function readStorage(key, fallback) {
@@ -273,25 +89,9 @@
     }
   }
 
-  function loadStoredListings() {
-    const stored = readStorage(STORAGE_KEY, []);
-    if (!Array.isArray(stored)) return [];
-    return stored.filter((item) => item && item.id && item.title && Number(item.price) > 0)
-      .map((item) => ({
-        ...item,
-        createdAt: Number(item.createdAt) || Date.now(),
-        specs: Array.isArray(item.specs) ? item.specs : [],
-        seller: item.seller || { name: "Вы", phone: CONTACT_FALLBACK, rating: 5, since: 2026, verified: false }
-      }));
-  }
-
   function loadFavorites() {
     const stored = readStorage(FAVORITES_KEY, []);
     return new Set(Array.isArray(stored) ? stored : []);
-  }
-
-  function persistAddedListings() {
-    writeStorage(STORAGE_KEY, addedListings);
   }
 
   function persistFavorites() {
@@ -315,6 +115,7 @@
     toolFavoriteCount: document.getElementById("toolFavoriteCount"),
     sortSelect: document.getElementById("sortSelect"),
     resultCount: document.getElementById("resultCount"),
+    statListings: document.getElementById("statListings"),
     grid: document.getElementById("productGrid"),
     emptyState: document.getElementById("emptyState"),
     emptyTitle: document.getElementById("emptyTitle"),
@@ -330,22 +131,75 @@
     adCity: document.getElementById("adCity"),
     adPhone: document.getElementById("adPhone"),
     adDescription: document.getElementById("adDescription"),
+    adPhoto: document.getElementById("adPhoto"),
+    photoDrop: document.getElementById("photoDrop"),
+    photoPreview: document.getElementById("photoPreview"),
+    photoPreviewImg: document.getElementById("photoPreviewImg"),
+    photoPreviewName: document.getElementById("photoPreviewName"),
+    photoPreviewSize: document.getElementById("photoPreviewSize"),
+    photoRemove: document.getElementById("photoRemove"),
     descCounter: document.getElementById("descCounter"),
+    authSlot: document.getElementById("authSlot"),
+    authButton: document.getElementById("authButton"),
+    authName: document.getElementById("authName"),
+    authInitials: document.getElementById("authInitials"),
+    authMenu: document.getElementById("authMenu"),
+    authMenuName: document.getElementById("authMenuName"),
+    authMenuEmail: document.getElementById("authMenuEmail"),
+    authSignOut: document.getElementById("authSignOut"),
+    authModal: document.getElementById("authModal"),
+    authTitle: document.getElementById("authTitle"),
+    authSubtitle: document.getElementById("authSubtitle"),
+    authTabLogin: document.getElementById("authTabLogin"),
+    authTabSignup: document.getElementById("authTabSignup"),
+    authForm: document.getElementById("authForm"),
+    authNameField: document.getElementById("authNameField"),
+    authNameInput: document.getElementById("authNameInput"),
+    authEmail: document.getElementById("authEmail"),
+    authPassword: document.getElementById("authPassword"),
+    authError: document.getElementById("authError"),
+    authSubmit: document.getElementById("authSubmit"),
     toast: document.getElementById("toast"),
     toastText: document.getElementById("toastText"),
     feed: document.getElementById("feed")
   };
 
   /* ============ Helpers ============ */
-  function getAllListings() {
-    return [...addedListings, ...DEFAULT_LISTINGS].map((listing) => {
-      const photo = LISTING_PHOTOS[listing.id];
-      return photo ? { ...listing, image: photo.src, imageCredit: photo.credit } : listing;
-    });
+  function mapListing(row) {
+    return {
+      id: row.id,
+      title: row.title,
+      price: Number(row.price) || 0,
+      category: row.category,
+      city: row.city,
+      createdAt: new Date(row.created_at).getTime(),
+      top: Boolean(row.is_top),
+      visual: VISUAL_BY_CATEGORY[row.category] || "phone",
+      condition: row.condition || "Не указано",
+      description: row.description || "",
+      image: row.image_url || "",
+      imageCredit: row.image_credit || "",
+      specs: Array.isArray(row.specs) ? row.specs : [],
+      views: Number(row.views) || 0,
+      sellerId: row.seller_id || null,
+      seller: {
+        name: row.seller_name || "Частное лицо",
+        phone: row.seller_phone || CONTACT_FALLBACK,
+        rating: row.seller_rating ?? "5.0",
+        since: row.seller_since ?? "2026",
+        verified: Boolean(row.seller_verified)
+      }
+    };
   }
 
   function findListing(id) {
-    return getAllListings().find((listing) => listing.id === id);
+    return listings.find((listing) => listing.id === id);
+  }
+
+  function upsertListing(item) {
+    const index = listings.findIndex((listing) => listing.id === item.id);
+    if (index >= 0) listings[index] = item;
+    else listings.unshift(item);
   }
 
   function escapeHtml(value) {
@@ -382,7 +236,7 @@
   }
 
   function getArt(visual) {
-    return ART[visual] || ART[CATEGORY_ART.electronics];
+    return ART[visual] || ART.phone;
   }
 
   function artStyles(visual) {
@@ -404,9 +258,40 @@
       .join("") || "TM";
   }
 
+  function firstName(name) {
+    return String(name || "друг").trim().split(/\s+/)[0] || "друг";
+  }
+
+  function formatBytes(bytes) {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+    return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+  }
+
+  function randomId() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+      const random = (Math.random() * 16) | 0;
+      const value = char === "x" ? random : (random & 0x3) | 0x8;
+      return value.toString(16);
+    });
+  }
+
+  function describeError(error, fallback = "Что-то пошло не так. Попробуйте ещё раз.") {
+    const message = String(error?.message || error || "");
+    if (/Invalid login credentials/i.test(message)) return "Неверный email или пароль.";
+    if (/Email not confirmed/i.test(message)) return "Сначала подтвердите email по ссылке из письма.";
+    if (/User already registered/i.test(message)) return "Этот email уже зарегистрирован — войдите.";
+    if (/Password should be at least|password.*6/i.test(message)) return "Пароль должен быть не короче 6 символов.";
+    if (/rate limit|too many|security purposes/i.test(message)) return "Слишком много попыток. Подождите минуту и повторите.";
+    if (/Failed to fetch|NetworkError|Load failed/i.test(message)) return "Нет связи с сервером. Проверьте интернет.";
+    if (/row-level security|permission denied/i.test(message)) return "У вас нет прав на это действие.";
+    if (/payload too large|exceeded the maximum/i.test(message)) return "Файл слишком большой.";
+    return message || fallback;
+  }
+
   function getVisibleListings() {
     const query = state.query.trim().toLocaleLowerCase("ru-RU");
-    return getAllListings().filter((listing) => {
+    return listings.filter((listing) => {
       const matchesQuery = !query || listing.title.toLocaleLowerCase("ru-RU").includes(query);
       const matchesCategory = state.category === "all" || listing.category === state.category;
       const matchesCity = state.city === "all" || listing.city === state.city;
@@ -454,6 +339,21 @@
       </article>`;
   }
 
+  function skeletonTemplate() {
+    const cards = Array.from({ length: 8 }, (_, index) => `
+      <article class="product-card skeleton-card" style="--i:${index}" aria-hidden="true">
+        <div class="card-media">
+          <div class="card-art skeleton-art"></div>
+        </div>
+        <div class="card-body">
+          <div class="skeleton-line skeleton-price"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-short"></div>
+        </div>
+      </article>`);
+    return cards.join("");
+  }
+
   function detailSpecsTemplate(item) {
     const fallback = [
       ["Состояние", item.condition || "Не указано"],
@@ -473,6 +373,7 @@
     const category = getCategoryMeta(item.category);
     const art = getArt(item.visual);
     const isFavorite = favoriteIds.has(item.id);
+    const isOwner = Boolean(currentUser && item.sellerId && item.sellerId === currentUser.id);
     const seller = item.seller || { name: "Продавец", phone: CONTACT_FALLBACK, rating: 5, since: 2026, verified: false };
     const phone = seller.phone || CONTACT_FALLBACK;
     const phoneHref = String(phone).replace(/[^\d+]/g, "");
@@ -490,7 +391,7 @@
         </div>
         <div class="detail-art-note">
           <svg class="icon" aria-hidden="true"><use href="#i-${item.image ? "camera" : "eye"}"></use></svg>
-          ${item.image ? `Фото: ${escapeHtml(item.imageCredit || "Openverse")}` : "Стилизованное изображение категории"}
+          ${item.image ? `Фото: ${escapeHtml(item.imageCredit || "автора объявления")}` : "Стилизованное изображение категории"}
         </div>
       </div>
       <div class="detail-info">
@@ -529,23 +430,23 @@
           <a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(phone)}</a>
           <span>Нажмите на номер, чтобы позвонить</span>
         </div>
+        ${isOwner ? `<button class="btn btn-danger detail-delete" type="button" data-delete-listing="${escapeHtml(item.id)}">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+          Удалить объявление
+        </button>` : ""}
         <p class="detail-safety"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Не переводите предоплату до личной встречи и проверки товара.</p>
       </div>`;
   }
 
   /* ============ Render ============ */
   function render() {
-    const visible = getVisibleListings();
     const totalFavorites = [...favoriteIds].filter((id) => findListing(id)).length;
     const isFavoritesView = state.onlyFavorites;
 
-    elements.grid.innerHTML = visible.map((item, index) => cardTemplate(item, index)).join("");
-    elements.grid.hidden = visible.length === 0;
-    elements.emptyState.hidden = visible.length > 0;
-    elements.resultCount.textContent = visible.length;
     elements.favoriteCount.textContent = totalFavorites;
     elements.toolFavoriteCount.textContent = totalFavorites;
     elements.searchBox.classList.toggle("has-value", state.query.length > 0);
+    elements.statListings.textContent = isLoading || loadError ? "—" : String(listings.length);
 
     elements.categoryChips.forEach((chip) => {
       const active = chip.dataset.category === state.category;
@@ -563,7 +464,37 @@
     elements.onlyFavoritesToggle.classList.toggle("is-active", isFavoritesView);
     elements.onlyFavoritesToggle.setAttribute("aria-pressed", String(isFavoritesView));
 
+    if (isLoading) {
+      elements.grid.innerHTML = skeletonTemplate();
+      elements.grid.hidden = false;
+      elements.grid.setAttribute("aria-busy", "true");
+      elements.emptyState.hidden = true;
+      elements.resultCount.textContent = "…";
+      return;
+    }
+
+    elements.grid.setAttribute("aria-busy", "false");
+
+    if (loadError) {
+      elements.grid.innerHTML = "";
+      elements.grid.hidden = true;
+      elements.emptyState.hidden = false;
+      elements.resultCount.textContent = "0";
+      elements.emptyTitle.textContent = "Не удалось загрузить объявления";
+      elements.emptyText.textContent = "Похоже, пропала связь с сервером. Проверьте интернет и попробуйте ещё раз.";
+      elements.emptyReset.textContent = "Повторить";
+      emptyAction = () => loadListings();
+      return;
+    }
+
+    const visible = getVisibleListings();
+    elements.grid.innerHTML = visible.map((item, index) => cardTemplate(item, index)).join("");
+    elements.grid.hidden = visible.length === 0;
+    elements.emptyState.hidden = visible.length > 0;
+    elements.resultCount.textContent = visible.length;
+
     if (visible.length === 0) {
+      emptyAction = resetFilters;
       if (isFavoritesView && totalFavorites === 0) {
         elements.emptyTitle.textContent = "В избранном пока пусто";
         elements.emptyText.textContent = "Нажимайте на сердечко у понравившихся товаров — они появятся здесь.";
@@ -578,6 +509,17 @@
     justAddedId = null;
   }
 
+  function renderAuth() {
+    const authed = Boolean(currentUser);
+    elements.authButton.classList.toggle("is-authed", authed);
+    elements.authButton.setAttribute("aria-label", authed ? `Аккаунт: ${currentUser.name}` : "Войти в аккаунт");
+    elements.authName.textContent = authed ? firstName(currentUser.name) : "Войти";
+    elements.authInitials.textContent = authed ? getInitials(currentUser.name) : "";
+    elements.authMenuName.textContent = authed ? currentUser.name : "";
+    elements.authMenuEmail.textContent = authed ? currentUser.email : "";
+    if (!authed) setAuthMenu(false);
+  }
+
   /* ============ UI feedback ============ */
   let toastTimer = null;
   function showToast(message, type = "success") {
@@ -585,7 +527,7 @@
     elements.toastText.textContent = message;
     elements.toast.classList.toggle("is-error", type === "error");
     elements.toast.classList.add("is-visible");
-    toastTimer = setTimeout(() => elements.toast.classList.remove("is-visible"), 2800);
+    toastTimer = setTimeout(() => elements.toast.classList.remove("is-visible"), 3200);
   }
 
   /* ============ Modals ============ */
@@ -599,6 +541,7 @@
   function openModal(modal, focusSelector = ".modal-close") {
     if (!modal) return;
     setCityMenu(false);
+    setAuthMenu(false);
     lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
@@ -629,6 +572,11 @@
   function openProduct(id) {
     const item = findListing(id);
     if (!item) return;
+    const isOwner = Boolean(currentUser && item.sellerId && item.sellerId === currentUser.id);
+    if (!isOwner) {
+      item.views += 1;
+      if (sb) sb.rpc("increment_listing_views", { p_id: id }).then(() => {}, () => {});
+    }
     elements.productDetails.innerHTML = productTemplate(item);
     elements.productDetails.scrollTop = 0;
     openModal(elements.productModal);
@@ -660,6 +608,242 @@
     if (announce) {
       showToast(isAdded ? "Добавлено в избранное" : "Удалено из избранного");
     }
+  }
+
+  /* ============ Data ============ */
+  async function loadListings() {
+    if (!sb) {
+      isLoading = false;
+      loadError = new Error("Supabase недоступен");
+      render();
+      return;
+    }
+    isLoading = true;
+    loadError = null;
+    render();
+
+    const { data, error } = await sb
+      .from("listings")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    isLoading = false;
+    if (error) {
+      loadError = error;
+      render();
+      return;
+    }
+
+    listings = (data || []).map(mapListing);
+    pruneFavorites();
+    render();
+  }
+
+  function pruneFavorites() {
+    const ids = new Set(listings.map((listing) => listing.id));
+    let changed = false;
+    favoriteIds.forEach((id) => {
+      if (!ids.has(id)) {
+        favoriteIds.delete(id);
+        changed = true;
+      }
+    });
+    if (changed) persistFavorites();
+  }
+
+  function subscribeToListings() {
+    if (!sb) return;
+    sb.channel("public:listings")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "listings" }, (payload) => {
+        if (!payload.new?.id) return;
+        upsertListing(mapListing(payload.new));
+        render();
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "listings" }, (payload) => {
+        const id = payload.old?.id;
+        if (!id) return;
+        listings = listings.filter((listing) => listing.id !== id);
+        favoriteIds.delete(id);
+        persistFavorites();
+        render();
+      })
+      .subscribe();
+  }
+
+  async function deleteListing(id) {
+    const item = findListing(id);
+    if (!item) return;
+    if (!currentUser || item.sellerId !== currentUser.id) {
+      showToast("Это объявление принадлежит другому продавцу", "error");
+      return;
+    }
+    if (!window.confirm("Удалить объявление? Это действие нельзя отменить.")) return;
+
+    const { error } = await sb.from("listings").delete().eq("id", id);
+    if (error) {
+      showToast(describeError(error, "Не удалось удалить объявление"), "error");
+      return;
+    }
+
+    const marker = `/storage/v1/object/public/${PHOTO_BUCKET}/`;
+    if (item.image && item.image.includes(marker)) {
+      const path = item.image.split(marker)[1];
+      if (path) sb.storage.from(PHOTO_BUCKET).remove([path]).then(() => {}, () => {});
+    }
+
+    listings = listings.filter((listing) => listing.id !== id);
+    favoriteIds.delete(id);
+    persistFavorites();
+    closeModal(elements.productModal);
+    render();
+    showToast("Объявление удалено");
+  }
+
+  /* ============ Auth ============ */
+  async function loadSession() {
+    if (!sb) return;
+    const { data } = await sb.auth.getSession();
+    await applySession(data.session);
+    sb.auth.onAuthStateChange((_event, session) => {
+      // Supabase recommends deferring client calls made from this callback.
+      window.setTimeout(() => applySession(session), 0);
+    });
+  }
+
+  async function applySession(session) {
+    if (!session?.user) {
+      currentUser = null;
+      renderAuth();
+      render();
+      return;
+    }
+    const user = session.user;
+    let name = user.user_metadata?.name || user.email?.split("@")[0] || "Пользователь";
+    if (sb) {
+      const { data } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
+      if (data?.name) name = data.name;
+    }
+    currentUser = { id: user.id, email: user.email, name };
+    renderAuth();
+    render();
+  }
+
+  function setAuthMenu(open) {
+    elements.authMenu.hidden = !open;
+    elements.authButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function showAuthError(message) {
+    elements.authError.textContent = message;
+    elements.authError.hidden = false;
+  }
+
+  function hideAuthError() {
+    elements.authError.hidden = true;
+    elements.authError.textContent = "";
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === "signup" ? "signup" : "login";
+    const isSignup = authMode === "signup";
+    elements.authTabLogin.classList.toggle("is-active", !isSignup);
+    elements.authTabSignup.classList.toggle("is-active", isSignup);
+    elements.authTabLogin.setAttribute("aria-selected", String(!isSignup));
+    elements.authTabSignup.setAttribute("aria-selected", String(isSignup));
+    elements.authNameField.hidden = !isSignup;
+    elements.authTitle.textContent = isSignup ? "Регистрация в TezMarket" : "Вход в TezMarket";
+    elements.authSubtitle.textContent = isSignup
+      ? "Создайте аккаунт за несколько секунд."
+      : "Войдите, чтобы публиковать объявления.";
+    elements.authSubmit.textContent = isSignup ? "Создать аккаунт" : "Войти";
+    elements.authPassword.autocomplete = isSignup ? "new-password" : "current-password";
+    hideAuthError();
+  }
+
+  function openAuthModal(mode = "login", note = "") {
+    setAuthMode(mode);
+    if (note) elements.authSubtitle.textContent = note;
+    elements.authForm.reset();
+    openModal(elements.authModal, "#authEmail");
+  }
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    hideAuthError();
+
+    const email = elements.authEmail.value.trim();
+    const password = elements.authPassword.value;
+    const name = elements.authNameInput.value.trim();
+
+    if (!email || !password) {
+      showAuthError("Введите email и пароль.");
+      return;
+    }
+    if (password.length < 6) {
+      showAuthError("Пароль должен быть не короче 6 символов.");
+      return;
+    }
+
+    const label = elements.authSubmit.textContent;
+    elements.authSubmit.disabled = true;
+    elements.authSubmit.textContent = authMode === "login" ? "Входим…" : "Создаём аккаунт…";
+
+    try {
+      if (!sb) throw new Error("Нет связи с сервером. Обновите страницу.");
+
+      if (authMode === "login") {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await applySession(data.session);
+        closeModal(elements.authModal);
+        elements.authForm.reset();
+        showToast(`С возвращением, ${firstName(currentUser?.name)}!`);
+      } else {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { name: name || email.split("@")[0] } }
+        });
+        if (error) throw error;
+
+        let session = data.session;
+        if (!session) {
+          const signIn = await sb.auth.signInWithPassword({ email, password });
+          if (signIn.error) {
+            showAuthError("Аккаунт создан. Подтвердите email по ссылке из письма, затем войдите.");
+            return;
+          }
+          session = signIn.data.session;
+        }
+
+        await applySession(session);
+        closeModal(elements.authModal);
+        elements.authForm.reset();
+        showToast("Аккаунт создан — добро пожаловать!");
+      }
+
+      if (pendingCreate) {
+        pendingCreate = false;
+        window.setTimeout(openCreateModal, 320);
+      }
+    } catch (error) {
+      showAuthError(describeError(error));
+    } finally {
+      elements.authSubmit.disabled = false;
+      elements.authSubmit.textContent = label;
+    }
+  }
+
+  async function signOut() {
+    setAuthMenu(false);
+    if (!sb) return;
+    const { error } = await sb.auth.signOut();
+    if (error) {
+      showToast(describeError(error), "error");
+      return;
+    }
+    showToast("Вы вышли из аккаунта");
   }
 
   /* ============ City dropdown ============ */
@@ -712,11 +896,88 @@
     elements.adPrice.value = digits ? Number(digits).toLocaleString("ru-RU") : "";
   }
 
-  function createListing(event) {
+  function updatePhotoPreview(file) {
+    selectedPhoto = file;
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = URL.createObjectURL(file);
+    elements.photoPreviewImg.src = previewObjectUrl;
+    elements.photoPreviewName.textContent = file.name;
+    elements.photoPreviewSize.textContent = formatBytes(file.size);
+    elements.photoPreview.hidden = false;
+    elements.photoDrop.closest(".photo-field").classList.add("has-file");
+  }
+
+  function clearPhoto() {
+    selectedPhoto = null;
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
+    }
+    elements.photoPreviewImg.removeAttribute("src");
+    elements.photoPreviewName.textContent = "";
+    elements.photoPreviewSize.textContent = "";
+    elements.photoPreview.hidden = true;
+    elements.adPhoto.value = "";
+    elements.photoDrop.closest(".photo-field").classList.remove("has-file");
+  }
+
+  function onPhotoChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!PHOTO_TYPES.includes(file.type)) {
+      showToast("Можно загрузить JPEG, PNG или WebP", "error");
+      clearPhoto();
+      return;
+    }
+    if (file.size > PHOTO_MAX_BYTES) {
+      showToast("Фото больше 5 МБ — выберите файл поменьше", "error");
+      clearPhoto();
+      return;
+    }
+
+    updatePhotoPreview(file);
+  }
+
+  async function uploadPhoto(file) {
+    const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `${currentUser.id}/${randomId()}.${extension}`;
+    const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, file, {
+      cacheControl: "31536000",
+      contentType: file.type,
+      upsert: false
+    });
+    if (error) throw error;
+    const { data } = sb.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  function openCreateModal() {
+    if (state.city !== "all") elements.adCity.value = state.city;
+    openModal(elements.createModal, "#adTitle");
+  }
+
+  function requestCreate() {
+    if (!currentUser) {
+      pendingCreate = true;
+      openAuthModal("login", "Войдите или зарегистрируйтесь — и сразу сможете подать объявление.");
+      return;
+    }
+    openCreateModal();
+  }
+
+  async function createListing(event) {
     event.preventDefault();
 
     if (!elements.createForm.checkValidity()) {
       elements.createForm.reportValidity();
+      return;
+    }
+
+    if (!currentUser) {
+      pendingCreate = true;
+      closeModal(elements.createModal);
+      openAuthModal("login", "Войдите или зарегистрируйтесь, чтобы опубликовать объявление.");
       return;
     }
 
@@ -732,54 +993,63 @@
       return;
     }
 
-    const newListing = {
-      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      title,
-      price,
-      category,
-      city,
-      createdAt: Date.now(),
-      top: false,
-      visual: CATEGORY_ART[category] || "phone",
-      condition: "Новое",
-      description,
-      seller: {
-        name: "Вы",
-        phone: phone || CONTACT_FALLBACK,
-        rating: 5.0,
-        since: 2026,
-        verified: false
-      },
-      specs: [
-        ["Состояние", "Новое"],
-        ["Категория", getCategoryMeta(category).label],
-        ["Город", city],
-        ["Продавец", "Частное лицо"]
-      ],
-      views: 0
-    };
+    const submitButton = elements.createForm.querySelector('button[type="submit"]');
+    const submitLabel = submitButton.innerHTML;
+    submitButton.disabled = true;
+    submitButton.textContent = "Публикуем…";
 
-    addedListings.unshift(newListing);
-    persistAddedListings();
+    try {
+      if (!sb) throw new Error("Нет связи с сервером. Обновите страницу.");
 
-    state.query = "";
-    state.category = "all";
-    state.city = "all";
-    state.onlyFavorites = false;
-    state.sort = "newest";
-    elements.searchInput.value = "";
-    elements.sortSelect.value = "newest";
-    justAddedId = newListing.id;
-    render();
+      let imageUrl = null;
+      if (selectedPhoto) imageUrl = await uploadPhoto(selectedPhoto);
 
-    elements.createForm.reset();
-    updateDescriptionCounter();
-    closeModal(elements.createModal);
-    showToast("Объявление опубликовано и добавлено в ленту");
+      const { data, error } = await sb.from("listings").insert({
+        title,
+        price,
+        category,
+        city,
+        description,
+        condition: "Новое",
+        image_url: imageUrl,
+        seller_phone: phone || CONTACT_FALLBACK,
+        specs: [
+          ["Состояние", "Новое"],
+          ["Категория", getCategoryMeta(category).label],
+          ["Город", city],
+          ["Продавец", currentUser.name]
+        ]
+      }).select("*").single();
 
-    window.setTimeout(() => {
-      elements.feed.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 280);
+      if (error) throw error;
+
+      upsertListing(mapListing(data));
+
+      state.query = "";
+      state.category = "all";
+      state.city = "all";
+      state.onlyFavorites = false;
+      state.sort = "newest";
+      elements.searchInput.value = "";
+      elements.sortSelect.value = "newest";
+      justAddedId = data.id;
+      render();
+
+      elements.createForm.reset();
+      clearPhoto();
+      updateDescriptionCounter();
+      closeModal(elements.createModal);
+      showToast("Объявление опубликовано — его видят все пользователи");
+
+      window.setTimeout(() => {
+        elements.feed.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 280);
+    } catch (error) {
+      showToast(describeError(error, "Не удалось опубликовать объявление"), "error");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.innerHTML = submitLabel;
+    }
   }
 
   /* ============ Event listeners ============ */
@@ -850,7 +1120,10 @@
       toggleFavoritesView();
     });
 
-    elements.emptyReset.addEventListener("click", resetFilters);
+    elements.emptyReset.addEventListener("click", () => {
+      if (typeof emptyAction === "function") emptyAction();
+      else resetFilters();
+    });
 
     elements.grid.addEventListener("click", (event) => {
       const favoriteButton = event.target.closest("[data-favorite-id]");
@@ -870,6 +1143,12 @@
         return;
       }
 
+      const deleteButton = event.target.closest("[data-delete-listing]");
+      if (deleteButton) {
+        deleteListing(deleteButton.dataset.deleteListing);
+        return;
+      }
+
       const phoneButton = event.target.closest("[data-phone-toggle]");
       if (phoneButton) {
         const reveal = elements.productDetails.querySelector(".phone-reveal");
@@ -883,10 +1162,7 @@
     });
 
     document.querySelectorAll("[data-open-create]").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (state.city !== "all") elements.adCity.value = state.city;
-        openModal(elements.createModal, "#adTitle");
-      });
+      button.addEventListener("click", requestCreate);
     });
 
     document.querySelectorAll(".modal").forEach((modal) => {
@@ -903,16 +1179,36 @@
 
     elements.adPrice.addEventListener("input", formatPriceInput);
     elements.adDescription.addEventListener("input", updateDescriptionCounter);
+    elements.adPhoto.addEventListener("change", onPhotoChange);
+    elements.photoRemove.addEventListener("click", clearPhoto);
     elements.createForm.addEventListener("submit", createListing);
+
+    elements.authButton.addEventListener("click", () => {
+      if (!currentUser) {
+        openAuthModal("login");
+        return;
+      }
+      setAuthMenu(elements.authMenu.hidden);
+    });
+
+    elements.authTabLogin.addEventListener("click", () => setAuthMode("login"));
+    elements.authTabSignup.addEventListener("click", () => setAuthMode("signup"));
+    elements.authForm.addEventListener("submit", submitAuth);
+    elements.authSignOut.addEventListener("click", signOut);
 
     document.addEventListener("click", (event) => {
       if (!elements.cityPicker.contains(event.target)) setCityMenu(false);
+      if (!elements.authSlot.contains(event.target)) setAuthMenu(false);
     });
 
     document.addEventListener("keydown", (event) => {
       const activeModal = getOpenModal();
 
       if (event.key === "Escape") {
+        if (!elements.authMenu.hidden) {
+          setAuthMenu(false);
+          return;
+        }
         if (elements.cityPicker.classList.contains("is-open")) {
           setCityMenu(false);
           elements.cityButton.focus();
@@ -955,20 +1251,14 @@
 
   /* ============ Init ============ */
   function init() {
-    const existingIds = new Set(getAllListings().map((listing) => listing.id));
-    let favoritesChanged = false;
-    favoriteIds.forEach((id) => {
-      if (!existingIds.has(id)) {
-        favoriteIds.delete(id);
-        favoritesChanged = true;
-      }
-    });
-    if (favoritesChanged) persistFavorites();
-
+    updateDescriptionCounter();
     bindEvents();
+    renderAuth();
     render();
+    loadSession();
+    loadListings();
+    subscribeToListings();
   }
 
   init();
 })();
-

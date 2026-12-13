@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -45,6 +46,9 @@
     <symbol id="i-lightning" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"></path></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c.5 4.8 3.2 7.5 8 8-4.8.5-7.5 3.2-8 8-.5-4.8-3.2-7.5-8-8 4.8-.5 7.5-3.2 8-8Z"></path></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"></path></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M9 8l-4 4 4 4M5 12h10"></path></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="m21 16-5-5-6 6"></path></symbol>
   </svg>
 
   <a class="skip-link" href="#feed">Перейти к объявлениям</a>
@@ -81,6 +85,25 @@
       </div>
 
       <div class="header-actions">
+        <div class="auth-slot" id="authSlot">
+          <button class="auth-button" id="authButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Войти в аккаунт">
+            <span class="auth-avatar" id="authAvatar" aria-hidden="true">
+              <svg class="icon" id="authAvatarIcon"><use href="#i-user"></use></svg>
+              <span class="auth-initials" id="authInitials"></span>
+            </span>
+            <span class="auth-name" id="authName">Войти</span>
+          </button>
+          <div class="auth-menu" id="authMenu" role="menu" hidden>
+            <div class="auth-menu-head">
+              <strong id="authMenuName">Аккаунт</strong>
+              <span id="authMenuEmail"></span>
+            </div>
+            <button class="auth-menu-item" id="authSignOut" type="button" role="menuitem">
+              <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+              Выйти
+            </button>
+          </div>
+        </div>
         <button class="favorites-link" id="favoritesLink" type="button" aria-pressed="false" aria-label="Показать избранное">
           <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
           <span class="favorites-label">Избранное</span>
@@ -105,7 +128,7 @@
           <button class="btn btn-ghost-light" type="button" data-open-create>Разместить объявление</button>
         </div>
         <div class="hero-stats" aria-label="Статистика площадки">
-          <div class="hero-stat"><strong>12 400+</strong><span>объявлений</span></div>
+          <div class="hero-stat"><strong id="statListings">0</strong><span>объявлений</span></div>
           <div class="hero-stat"><strong>5</strong><span>городов Казахстана</span></div>
           <div class="hero-stat"><strong>24/7</strong><span>на связи</span></div>
         </div>
@@ -281,19 +304,78 @@
               <span class="form-label">Телефон для связи</span>
               <input class="form-input" id="adPhone" name="phone" type="tel" placeholder="+7 700 000 00 00" maxlength="20">
             </label>
+            <div class="form-field form-field-full photo-field">
+              <span class="form-label form-label-split">
+                <span class="label-main">Фото <span class="label-optional">необязательно</span></span>
+                <span class="field-counter">JPEG, PNG или WebP · до 5 МБ</span>
+              </span>
+              <input class="photo-input" id="adPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+              <label class="photo-drop" id="photoDrop" for="adPhoto">
+                <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                <span class="photo-drop-text"><strong>Добавить фото</strong><span>Нажмите, чтобы выбрать файл</span></span>
+              </label>
+              <span class="photo-preview" id="photoPreview" hidden>
+                <img id="photoPreviewImg" alt="Предпросмотр фото объявления">
+                <span class="photo-preview-info">
+                  <span class="photo-preview-name" id="photoPreviewName"></span>
+                  <span class="photo-preview-size" id="photoPreviewSize"></span>
+                </span>
+                <button class="photo-remove" id="photoRemove" type="button" aria-label="Убрать фото">
+                  <svg class="icon"><use href="#i-close"></use></svg>
+                </button>
+              </span>
+            </div>
             <label class="form-field form-field-full">
               <span class="form-label form-label-split"><span class="label-main">Описание <em>*</em></span><span class="field-counter" id="descCounter">0 / 600</span></span>
               <textarea class="form-input form-textarea" id="adDescription" name="description" rows="4" placeholder="Расскажите о состоянии, характеристиках и условиях продажи..." required minlength="15" maxlength="600"></textarea>
             </label>
           </div>
           <div class="form-footer">
-            <p class="form-note">Объявление сразу появится в ленте<br>и сохранится на этом устройстве.</p>
+            <p class="form-note">Объявление сразу появится в ленте<br>у всех пользователей TezMarket.</p>
             <div class="form-actions">
               <button class="btn btn-secondary" type="button" data-close-modal>Отмена</button>
               <button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Опубликовать</button>
             </div>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth modal -->
+  <div class="modal" id="authModal" role="presentation" aria-hidden="true" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-shell auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" type="button" data-close-modal aria-label="Закрыть окно входа"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="auth-modal-inner">
+        <div class="create-head">
+          <span class="create-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+          <div>
+            <h2 id="authTitle">Вход в TezMarket</h2>
+            <p id="authSubtitle">Войдите, чтобы публиковать объявления.</p>
+          </div>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+          <button class="auth-tab is-active" id="authTabLogin" type="button" role="tab" aria-selected="true">Вход</button>
+          <button class="auth-tab" id="authTabSignup" type="button" role="tab" aria-selected="false">Регистрация</button>
+        </div>
+        <form id="authForm" novalidate>
+          <label class="form-field" id="authNameField" hidden>
+            <span class="form-label">Имя</span>
+            <input class="form-input" id="authNameInput" type="text" maxlength="40" placeholder="Как вас зовут" autocomplete="name">
+          </label>
+          <label class="form-field">
+            <span class="form-label">Email <em>*</em></span>
+            <input class="form-input" id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label class="form-field">
+            <span class="form-label">Пароль <em>*</em></span>
+            <input class="form-input" id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Минимум 6 символов">
+          </label>
+          <p class="auth-error" id="authError" role="alert" hidden></p>
+          <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">Войти</button>
+        </form>
+        <p class="auth-note">Аккаунт нужен для публикации и удаления объявлений. Избранное хранится в этом браузере.</p>
       </div>
     </div>
   </div>
